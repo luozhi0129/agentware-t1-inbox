@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+STOP
+status.json
+traces/run-*.jsonl
+tests/trap-pack/inputs/
