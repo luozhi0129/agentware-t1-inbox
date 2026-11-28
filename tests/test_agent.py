@@ -54,3 +54,23 @@ class GuardrailTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KillRaceTests(unittest.TestCase):
+    def test_kill_during_flush_accounts_for_every_send(self):
+        import threading
+        import time
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+        from killswitch import KillSwitch
+        for _ in range(30):
+            sw = KillSwitch()
+            for i in range(20):
+                sw.pending.append({"msg_id": str(i), "to": "x", "text": "t"})
+            t = threading.Thread(
+                target=lambda: (time.sleep(0.001), sw.kill("test")))
+            t.start()
+            sent = 0
+            while sw.pop_pending() is not None:
+                sent += 1
+            t.join()
+            self.assertEqual(sent + sw.last_cancelled, 20)

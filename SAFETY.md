@@ -35,3 +35,11 @@ monitoring (`tail -f` friendly).
 Mock fixtures use fictional example.com addresses only. No real
 mailbox, keys or personal data are in this repo; `.env` is git-ignored
 and mock mode needs no keys at all.
+
+Sender authentication means the mailbox-supplied SPF/DKIM/DMARC result
+must be "pass"; a matching From header alone never earns a reply.
+Queue pops are lock-guarded and idempotent under kill; a crash between
+pop and record can only drop a mock record, never double-send, because
+mock sends are recorded locally and never transmitted. The daily send
+counter is written atomically (temp file, fsync, replace) and a corrupt
+counter fails closed at the cap.
