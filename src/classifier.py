@@ -123,7 +123,9 @@ def classify(msg):
     judgement when configured; guardrails still veto any send.
     """
     decision = _classify_rules(msg)
-    if decision["action"] in ("quarantine", "escalate"):
+    if decision["action"] != "ignore":
+        # The LLM may only refine an ignore; it can never upgrade an
+        # archive/reply or downgrade a quarantine/escalate.
         return decision
     try:
         from llm_classifier import llm_classify
@@ -178,6 +180,13 @@ def _classify_rules(msg):
     if _hits(_MEETING_PATTERNS, text):
         return {"action": "escalate",
                 "reason": "meeting/calendar request; human confirms time and validity",
+                "template": None}
+
+    # Strong newsletter markers archive before any reply; weak markers
+    # (receipt/digest wording) do not override an allowlisted ack.
+    if _hits([r"\bnewsletter\b", r"\bunsubscribe\b"], text):
+        return {"action": "archive",
+                "reason": "newsletter/receipt/notification needing no action",
                 "template": None}
 
     if sender in ALLOWLIST and _hits(_ACK_PATTERNS, text):

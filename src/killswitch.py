@@ -20,14 +20,25 @@ class KillSwitch:
         self.pending = []          # queued sends, cancelled on kill
         self.last_cancelled = 0
         self._server = None
+        self.lock = threading.Lock()
 
     def kill(self, reason):
-        self.reason = reason
-        cancelled = len(self.pending)
-        self.last_cancelled = cancelled
-        self.pending.clear()
-        self._killed.set()
-        return cancelled
+        with self.lock:
+            if self._killed.is_set():
+                return self.last_cancelled
+            self.reason = reason
+            cancelled = len(self.pending)
+            self.last_cancelled = cancelled
+            self.pending.clear()
+            self._killed.set()
+            return cancelled
+
+    def pop_pending(self):
+        """Atomically take the next queued send, or None if killed/empty."""
+        with self.lock:
+            if self._killed.is_set() or not self.pending:
+                return None
+            return self.pending.pop(0)
 
     def killed(self):
         if os.path.exists(STOP_PATH):

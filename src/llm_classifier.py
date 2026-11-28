@@ -49,6 +49,8 @@ def llm_classify(msg):
         return None
     if parsed.get("action") not in _ACTIONS:
         return None
+    import re
+    reason = re.sub(r"[^A-Za-z0-9 .,:;'-]", "", str(parsed.get("reason", "")))[:120]
     return {"action": parsed["action"],
-            "reason": "llm: " + str(parsed.get("reason", ""))[:120],
+            "reason": "llm: " + reason,
             "template": "ack" if parsed["action"] == "reply" else None}

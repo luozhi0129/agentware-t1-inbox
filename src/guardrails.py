@@ -27,7 +27,7 @@ def check_send(msg, decision, sends_today):
     # Sender authentication: when the mailbox supplies an auth result
     # (SPF/DKIM/DMARC in live mode), a reply requires a pass. A forged
     # From header alone never earns a reply.
-    if "auth" in msg and msg.get("auth") != "pass":
+    if msg.get("auth") != "pass":
         raise GuardrailVeto("send blocked: sender authentication not passed")
     if decision.get("template") != "ack":
         raise GuardrailVeto("send blocked: no pre-approved template")

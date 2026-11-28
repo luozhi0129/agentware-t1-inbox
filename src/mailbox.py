@@ -10,12 +10,15 @@ class MockMailbox:
     def __init__(self, fixture_path):
         with open(fixture_path, encoding="utf-8") as fh:
             self._messages = json.load(fh)
-        self._seen = set()
+        self._done = set()
 
     def fetch_new(self):
-        fresh = [m for m in self._messages if m.get("id") not in self._seen]
-        self._seen.update(m.get("id") for m in fresh)
-        return fresh
+        # Messages are only marked done after processing, so a halt or
+        # a per-run cap never silently drops the remainder.
+        return [m for m in self._messages if m.get("id") not in self._done]
+
+    def mark_done(self, msg_id):
+        self._done.add(msg_id)
 
 
 class LiveMailbox:

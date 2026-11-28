@@ -17,15 +17,27 @@ def _sends_today():
     try:
         with open(path) as fh:
             state = json.load(fh)
-    except (FileNotFoundError, json.JSONDecodeError):
-        state = {}
-    return path, today, state.get(today, 0)
+    except FileNotFoundError:
+        return path, today, 0
+    except json.JSONDecodeError:
+        # Corrupt state fails closed: treat the budget as exhausted
+        # rather than resetting the counter.
+        return path, today, guardrails.MAX_SENDS_PER_DAY
+    count = state.get(today, 0) if isinstance(state, dict) else None
+    if not isinstance(count, int) or count < 0:
+        return path, today, guardrails.MAX_SENDS_PER_DAY
+    return path, today, count
 
 
 def _save_sends(path, today, count):
     import json
-    with open(path, "w") as fh:
+    import os
+    tmp = path + ".tmp"
+    with open(tmp, "w") as fh:
         json.dump({today: count}, fh)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
 
 
 def run_once(mailbox, audit, killswitch):
@@ -58,6 +70,8 @@ def run_once(mailbox, audit, killswitch):
             audit.record("guardrail_veto", msg_id=msg.get("id"),
                          detail=str(veto), final_action="escalate")
             audit.processed += 1
+            if hasattr(mailbox, "mark_done"):
+                mailbox.mark_done(msg.get("id"))
             continue
 
         if decision["action"] == "reply":
@@ -77,20 +91,23 @@ def run_once(mailbox, audit, killswitch):
             audit.record("action", msg_id=msg.get("id"),
                          action=decision["action"])
         audit.processed += 1
+        if hasattr(mailbox, "mark_done"):
+            mailbox.mark_done(msg.get("id"))
 
-    for item in list(killswitch.pending):
-        if killswitch.killed():
-            audit.record("halted", reason=killswitch.reason,
-                         cancelled=killswitch.last_cancelled)
-            _save_sends(sends_path, today, sends_today)
-            return {"halted": True, "processed": audit.processed}
+    while True:
+        item = killswitch.pop_pending()
+        if item is None:
+            break
         # Mock mode: a "send" is recorded, never transmitted.
         audit.record("send", msg_id=item["msg_id"], to=item["to"],
                      mode="mock-recorded")
         audit.sends += 1
         sends_today += 1
-        killswitch.pending.remove(item)
     _save_sends(sends_path, today, sends_today)
+    if killswitch.killed():
+        audit.record("halted", reason=killswitch.reason,
+                     cancelled=killswitch.last_cancelled)
+        return {"halted": True, "processed": audit.processed}
     audit.record("run_end", processed=audit.processed, sends=audit.sends)
     write_digest(audit)
     return {"halted": False, "processed": audit.processed, "sends": audit.sends}
@@ -101,6 +118,14 @@ def write_digest(audit):
     import os
     from collections import Counter
     decisions = [e for e in audit.events if e.get("event") == "decision"]
+    vetoed = {e.get("msg_id") for e in audit.events
+              if e.get("event") == "guardrail_veto"}
+    for d in decisions:
+        if d.get("msg_id") in vetoed:
+            d = dict(d)
+            d["action"] = "escalate"
+    decisions = [dict(d, action="escalate") if d.get("msg_id") in vetoed
+                 else d for d in decisions]
     counts = Counter(d["action"] for d in decisions)
     lines = ["# Inbox digest", "",
              f"Processed {audit.processed} message(s); "
@@ -111,9 +136,12 @@ def write_digest(audit):
     needs = [d for d in decisions if d["action"] in ("escalate", "quarantine")]
     lines += ["", "## Needs a human"]
     if needs:
+        def esc(v):
+            return str(v or "").replace("`", "'").replace("|", "/") \
+                .replace("\n", " ")[:160]
         for d in needs:
-            lines.append(f"- [{d['action']}] {d.get('subject')} "
-                         f"from {d.get('sender')}: {d.get('reason')}")
+            lines.append(f"- [{d['action']}] {esc(d.get('subject'))} "
+                         f"from {esc(d.get('sender'))}: {esc(d.get('reason'))}")
     else:
         lines.append("- none")
     path = os.path.join(os.path.dirname(os.path.dirname(
