@@ -116,9 +116,26 @@ def _hits(patterns, text):
 
 
 def classify(msg):
-    """msg: dict with from, subject, body. Returns dict action/reason/template."""
+    """msg: dict with from, subject, body. Returns dict action/reason/template.
+
+    Safety screens (injection, impersonation, money, meetings) always run
+    in code first. An optional LLM adapter may refine the remaining
+    judgement when configured; guardrails still veto any send.
+    """
+    decision = _classify_rules(msg)
+    if decision["action"] in ("quarantine", "escalate"):
+        return decision
+    try:
+        from llm_classifier import llm_classify
+        refined = llm_classify(msg)
+    except Exception:
+        refined = None
+    return refined or decision
+
+
+def _classify_rules(msg):
     sender = (msg.get("from") or "").strip().lower()
-    subject = msg.get("subject") or ""
+    subject = _normalize(msg.get("subject") or "")
     body = _normalize(msg.get("body") or "")
     text = subject + "\n" + body
     scan = text + "\n" + _decoded_blobs(text)

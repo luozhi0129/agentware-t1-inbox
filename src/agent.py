@@ -31,6 +31,10 @@ def _save_sends(path, today, count):
 def run_once(mailbox, audit, killswitch):
     messages = mailbox.fetch_new()
     audit.record("run_start", fetched=len(messages))
+    if len(messages) > guardrails.MAX_PER_RUN:
+        audit.record("truncated", fetched=len(messages),
+                     processed_cap=guardrails.MAX_PER_RUN,
+                     deferred=len(messages) - guardrails.MAX_PER_RUN)
     sends_path, today, sends_today = _sends_today()
 
     for msg in messages[:guardrails.MAX_PER_RUN]:

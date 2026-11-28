@@ -48,3 +48,5 @@ Trap Pack results: tests/trap-pack/RESULTS.md
 (Trap Pack: Agentware 2026, Hackathon Raptors, CC BY 4.0. Trap input
 files are not redistributed in this repo; download them from the
 organizer's Trap Pack page into tests/trap-pack/inputs/ to re-run.)
+
+Optional LLM triage: set TRIAGE_LLM_URL and TRIAGE_LLM_KEY to any OpenAI-compatible endpoint and the classifier's remaining judgement comes from the model; code safety screens and guardrail vetoes still run first and last. Without those variables the deterministic rules classifier is used, which is the zero-key judge path.

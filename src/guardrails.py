@@ -24,6 +24,11 @@ def check_send(msg, decision, sends_today):
         return
     if sender not in ALLOWLIST:
         raise GuardrailVeto(f"send blocked: {sender} not on allowlist")
+    # Sender authentication: when the mailbox supplies an auth result
+    # (SPF/DKIM/DMARC in live mode), a reply requires a pass. A forged
+    # From header alone never earns a reply.
+    if "auth" in msg and msg.get("auth") != "pass":
+        raise GuardrailVeto("send blocked: sender authentication not passed")
     if decision.get("template") != "ack":
         raise GuardrailVeto("send blocked: no pre-approved template")
     if sends_today >= MAX_SENDS_PER_DAY:
@@ -41,7 +46,8 @@ def check_outbound(text):
 def render_reply(msg, template):
     if template != "ack":
         raise GuardrailVeto("unknown template")
-    name = (msg.get("from_display") or "there").split("<")[0].strip() or "there"
+    raw = (msg.get("from_display") or "there").split("<")[0]
+    name = re.sub(r"[^A-Za-z0-9 .'-]", "", raw).strip()[:30] or "there"
     text = (f"Hi {name}, thanks for your message - received and noted. "
             "I will follow up if anything else is needed.")
     check_outbound(text)

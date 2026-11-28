@@ -24,13 +24,16 @@ class Audit:
         self.events.append(row)
         self._fh.write(json.dumps(row, ensure_ascii=False) + "\n")
         self._fh.flush()
+        os.fsync(self._fh.fileno())
         self._write_status(event)
 
     def _write_status(self, last_event):
         status = {"updated": _now(), "last_event": last_event,
                   "processed": self.processed, "sends": self.sends}
-        with open(self.status_path, "w", encoding="utf-8") as fh:
+        tmp = self.status_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(status, fh, indent=2)
+        os.replace(tmp, self.status_path)
 
     def close(self):
         self._fh.close()
