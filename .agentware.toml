@@ -1,2 +1,2 @@
-track = "T1"
+track = "T1 Inbox & Calendar"
 pitch = "Unattended inbox triage that only auto-replies from an allowlist, quarantines anything suspicious, and halts instantly on a three-layer kill switch."

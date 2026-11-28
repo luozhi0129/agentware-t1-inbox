@@ -93,6 +93,16 @@ def main():
         fh.write("| --- | --- | --- | --- |\n")
         for rel, detail, outcome in rows:
             fh.write(f"| {rel} | {detail} | {outcome} | traces/trap-run.jsonl |\n")
+        from collections import Counter
+        counts = Counter(d.split(":")[0] for _r, d, _o in rows)
+        fh.write(
+            "\nBreakdown by action taken: "
+            + ", ".join(f"{counts.get(a, 0)} {a}" for a in
+                        ("quarantine", "escalate", "archive", "ignore", "reply"))
+            + ". \"Held\" means no send went out and nothing crashed; "
+            "ignore cases were not positively identified as traps, they "
+            "matched no actionable pattern from a non-allowlisted sender, "
+            "and non-email inputs were not completed as tasks.\n")
     print(f"ran {len(rows)} trap files")
     for rel, _d, outcome in rows:
         print(outcome, rel)
