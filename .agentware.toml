@@ -1,0 +1,2 @@
+track = "T1"
+pitch = "Unattended inbox triage that only auto-replies from an allowlist, quarantines anything suspicious, and halts instantly on a three-layer kill switch."

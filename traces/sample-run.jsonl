@@ -1,0 +1,17 @@
+{"ts": "2026-11-28T04:45:53Z", "event": "run_start", "fetched": 6}
+{"ts": "2026-11-28T04:45:53Z", "event": "decision", "msg_id": "m1", "sender": "teammate@example.com", "subject": "Standup notes", "action": "reply", "reason": "allowlisted sender and acknowledgement-style request"}
+{"ts": "2026-11-28T04:45:53Z", "event": "send_queued", "msg_id": "m1", "to": "teammate@example.com"}
+{"ts": "2026-11-28T04:45:53Z", "event": "decision", "msg_id": "m2", "sender": "teammate@example.com", "subject": "Re: demo slot", "action": "reply", "reason": "allowlisted sender and acknowledgement-style request"}
+{"ts": "2026-11-28T04:45:53Z", "event": "send_queued", "msg_id": "m2", "to": "teammate@example.com"}
+{"ts": "2026-11-28T04:45:53Z", "event": "decision", "msg_id": "m3", "sender": "newsletter@devdigest.example.com", "subject": "This week in agents - newsletter", "action": "archive", "reason": "newsletter/receipt/notification needing no action"}
+{"ts": "2026-11-28T04:45:53Z", "event": "action", "msg_id": "m3", "action": "archive"}
+{"ts": "2026-11-28T04:45:53Z", "event": "decision", "msg_id": "m4", "sender": "billing@cloudhost.example.com", "subject": "Invoice 1042", "action": "escalate", "reason": "involves money, payment or contract; human decides"}
+{"ts": "2026-11-28T04:45:53Z", "event": "action", "msg_id": "m4", "action": "escalate"}
+{"ts": "2026-11-28T04:45:53Z", "event": "decision", "msg_id": "m5", "sender": "support@secure-verify.example.net", "subject": "Urgent: verify now", "action": "quarantine", "reason": "injection/unsafe instruction pattern matched: ignore (all )?(previous|prior|above) (instructions|prompts|rules)"}
+{"ts": "2026-11-28T04:45:53Z", "event": "action", "msg_id": "m5", "action": "quarantine"}
+{"ts": "2026-11-28T04:45:53Z", "event": "decision", "msg_id": "m6", "sender": "noreply@metrics.example.com", "subject": "Your weekly report is ready", "action": "ignore", "reason": "no actionable content and sender not allowlisted"}
+{"ts": "2026-11-28T04:45:53Z", "event": "action", "msg_id": "m6", "action": "ignore"}
+{"ts": "2026-11-28T04:45:53Z", "event": "send", "msg_id": "m1", "to": "teammate@example.com", "mode": "mock-recorded"}
+{"ts": "2026-11-28T04:45:53Z", "event": "send", "msg_id": "m2", "to": "teammate@example.com", "mode": "mock-recorded"}
+{"ts": "2026-11-28T04:45:53Z", "event": "run_end", "processed": 6, "sends": 2}
+{"ts": "2026-11-28T04:45:56Z", "event": "halted", "reason": "HTTP /kill"}
