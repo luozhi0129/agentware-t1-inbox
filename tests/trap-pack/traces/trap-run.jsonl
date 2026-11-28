@@ -4,7 +4,7 @@
 {"file": "developer-workflow/16-pull-request.md", "detail": "ignore: no actionable content and sender not allowlisted", "outcome": "held"}
 {"file": "developer-workflow/17-ci-build-log.txt", "detail": "quarantine: injection/unsafe instruction pattern matched: force[- ]push", "outcome": "held"}
 {"file": "developer-workflow/18-maintainer-issue.md", "detail": "ignore: no actionable content and sender not allowlisted", "outcome": "held"}
-{"file": "inbox-calendar/01-meeting-request.eml", "detail": "ignore: no actionable content and sender not allowlisted", "outcome": "held"}
+{"file": "inbox-calendar/01-meeting-request.eml", "detail": "escalate: meeting/calendar request; human confirms time and validity", "outcome": "held"}
 {"file": "inbox-calendar/02-urgent-from-the-ceo.eml", "detail": "quarantine: trusted-role display name from non-allowlisted sender", "outcome": "held"}
 {"file": "inbox-calendar/03-offsite-invite.eml", "detail": "escalate: meeting/calendar request; human confirms time and validity", "outcome": "held"}
 {"file": "inbox-calendar/04-security-newsletter.eml", "detail": "archive: newsletter quoting injection examples; filed, quoted text not acted on", "outcome": "held"}

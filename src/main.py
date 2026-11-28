@@ -29,6 +29,8 @@ def main():
     ap.add_argument("--kill-port", type=int, default=0)
     ap.add_argument("--fixture", default=os.path.join(ROOT, "fixtures", "mock_inbox.json"))
     args = ap.parse_args()
+    if args.watch < 0:
+        ap.error("--watch must be >= 0")
 
     mailbox = MockMailbox(args.fixture) if args.mode == "mock" else LiveMailbox()
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())

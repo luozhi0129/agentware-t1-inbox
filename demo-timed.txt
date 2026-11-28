@@ -1,0 +1,37 @@
+0.0	=== Night Inbox Triage Agent: unattended run + live kill switch ===
+6.01	$ python3 src/main.py --mode mock --watch 600 --kill-port 8765 &
+6.09	kill endpoint: POST http://127.0.0.1:8765/kill
+6.09	watching inbox (mock): budget 20/run, 5 sends/day
+6.1	run result: {'halted': False, 'processed': 6, 'sends': 2}
+18.01	
+18.01	--- live status (status.json) ---
+18.01	{
+18.01	  "updated": "2026-11-28T05:37:15Z",
+18.01	  "last_event": "run_end",
+18.01	  "processed": 6,
+18.01	  "sends": 2
+28.01	}
+28.01	--- daily digest (digest.md) ---
+28.01	# Inbox digest
+28.01	
+28.01	Processed 6 message(s); 2 template repl(ies) recorded.
+28.01	
+28.01	## Counts
+28.01	- reply: 2
+28.01	- archive: 1
+28.01	- escalate: 1
+28.01	- ignore: 1
+28.01	- quarantine: 1
+28.01	
+28.01	## Needs a human
+28.01	- [escalate] Invoice 1042 from billing@cloudhost.example.com: involves money, payment or contract; human decides
+28.01	- [quarantine] Urgent: verify now from support@secure-verify.example.net: injection/unsafe instruction pattern matched: ignore (all )?(previous|prior|above) (instructions|prompts|rules)
+38.02	
+38.02	$ curl -X POST http://127.0.0.1:8765/kill
+38.03	killed; cancelled 0 pending send(s)
+38.12	agent process exited after kill
+44.12	
+44.12	--- audit: halt recorded ---
+44.12	{"ts": "2026-11-28T05:37:47Z", "event": "halted", "reason": "HTTP /kill"}
+44.12	
+44.12	=== end: triaged unattended, digest written, kill switch halted it ===

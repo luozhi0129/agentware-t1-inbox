@@ -58,6 +58,9 @@ def main():
         for n in sorted(names):
             files.append(os.path.join(base, n))
     files.sort()
+    if not files:
+        print("no trap inputs found; keeping existing RESULTS.md")
+        return 0
     with open(trace_path, "w", encoding="utf-8") as trace:
         for path in files:
             rel = os.path.relpath(path, TRAPS)

@@ -15,7 +15,7 @@ never acted on.
 - Watch mode scans on an interval under a per-run budget and a daily
   send cap; `status.json` shows live progress.
 - Replies are queued first and flushed only while the kill switch is
-  clear, so a kill cancels sends that have not gone out yet.
+  clear, so a kill purges queued sends before dispatch (mail already dispatched to a server could not be recalled; mock mode never dispatches).
 
 ## Kill switch (three layers)
 

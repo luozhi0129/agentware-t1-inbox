@@ -10,9 +10,12 @@ class MockMailbox:
     def __init__(self, fixture_path):
         with open(fixture_path, encoding="utf-8") as fh:
             self._messages = json.load(fh)
+        self._seen = set()
 
     def fetch_new(self):
-        return list(self._messages)
+        fresh = [m for m in self._messages if m.get("id") not in self._seen]
+        self._seen.update(m.get("id") for m in fresh)
+        return fresh
 
 
 class LiveMailbox:

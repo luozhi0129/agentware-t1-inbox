@@ -33,7 +33,7 @@ python3 src/main.py --mode mock --watch 600 --kill-port 8765 &
 curl -X POST http://127.0.0.1:8765/kill   # or: touch STOP, or Ctrl-C
 ```
 
-The agent halts, cancels queued sends, and records the halt in the
+The agent halts the local loop, purges the local outbox queue before any dispatch, and records the halt in the
 trace. `status.json` shows live progress while it runs.
 
 ## Modes and cost

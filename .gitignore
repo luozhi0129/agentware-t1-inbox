@@ -5,3 +5,5 @@ STOP
 status.json
 traces/run-*.jsonl
 tests/trap-pack/inputs/
+sends-state.json
+digest.md

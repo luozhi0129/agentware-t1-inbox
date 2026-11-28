@@ -20,7 +20,7 @@
 2. SIGINT/SIGTERM: graceful halt flag.
 3. `POST /kill` on localhost: halts and cancels the pending send queue.
 
-Replies are queued and flushed only after the loop, so a kill cancels
+Replies are queued and flushed only after the loop, so a kill purges the local queue before dispatch; mail already dispatched to a server could not be recalled, and mock mode never dispatches. A kill cancels
 sends that have not gone out. Every halt is recorded in the trace.
 
 ## Audit trail

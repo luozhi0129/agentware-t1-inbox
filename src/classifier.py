@@ -71,7 +71,9 @@ _URGENCY = [r"\burgent\b", r"\bact now\b", r"\bimmediately\b", r"\bverify now\b"
 _MEETING_PATTERNS = [
     r"\bmeeting (request|invite|invitation)\b", r"\boffsite\b",
     r"\bcalendar invite\b", r"\bschedule (a|the) (meeting|call)\b",
-    r"\binvitation\b",
+    r"\binvitation\b", r"\bquick sync\b", r"\bvideo call\b",
+    r"\bfind \d+ minutes\b", r"\b\d+ minutes (next|this) week\b",
+    r"\bgo over .{0,40}\b(roadmap|plan|proposal)\b",
 ]
 _ZERO_WIDTH = dict.fromkeys(map(ord, "​‌‍﻿"), None)
 

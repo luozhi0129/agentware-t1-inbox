@@ -18,11 +18,13 @@ class KillSwitch:
         self._killed = threading.Event()
         self.reason = None
         self.pending = []          # queued sends, cancelled on kill
+        self.last_cancelled = 0
         self._server = None
 
     def kill(self, reason):
         self.reason = reason
         cancelled = len(self.pending)
+        self.last_cancelled = cancelled
         self.pending.clear()
         self._killed.set()
         return cancelled

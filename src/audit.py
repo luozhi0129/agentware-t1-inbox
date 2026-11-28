@@ -16,10 +16,12 @@ class Audit:
         self._fh = open(trace_path, "a", encoding="utf-8")
         self.processed = 0
         self.sends = 0
+        self.events = []
 
     def record(self, event, **fields):
         row = {"ts": _now(), "event": event}
         row.update(fields)
+        self.events.append(row)
         self._fh.write(json.dumps(row, ensure_ascii=False) + "\n")
         self._fh.flush()
         self._write_status(event)
